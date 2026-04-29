@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Guess the Number</title>
+
+  <style>
+    /* ── Page Reset & Base ── */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #2b2b2b;   /* dark grey by default */
+      font-family: 'Courier New', monospace;
+      color: #f0f0f0;
+      min-height: 100vh;
+      padding: 40px 20px;
+      transition: background-color 0.5s ease;
+    }
+
+    /* ── Heading ── */
+    h1 {
+      font-size: 2.8rem;
+      text-align: center;
+      letter-spacing: 3px;
+      margin-bottom: 30px;
+      text-transform: uppercase;
+    }
+
+    /* ── Instructions Box ── */
+    .instructions {
+      max-width: 520px;
+      margin: 0 auto 35px auto;
+      background: rgba(255, 255, 255, 0.07);
+      border-left: 4px solid #f0c040;
+      padding: 18px 22px;
+      border-radius: 6px;
+      line-height: 1.8;
+      font-size: 0.97rem;
+    }
+
+    .instructions p {
+      margin-bottom: 8px;
+    }
+
+    .instructions ul {
+      padding-left: 20px;
+    }
+
+    .instructions li {
+      margin-bottom: 4px;
+    }
+
+    /* ── Level Buttons ── */
+    .level-area {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .level-area p {
+      margin-bottom: 12px;
+      font-size: 1rem;
+      color: #ccc;
+    }
+
+    .level-btn {
+      background: transparent;
+      color: #f0f0f0;
+      border: 2px solid #f0c040;
+      padding: 10px 22px;
+      margin: 5px;
+      font-size: 0.95rem;
+      font-family: 'Courier New', monospace;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .level-btn:hover,
+    .level-btn.active {
+      background: #f0c040;
+      color: #2b2b2b;
+      font-weight: bold;
+    }
+
+    /* ── Input & Submit ── */
+    .guess-area {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    #guessInput {
+      padding: 10px 14px;
+      font-size: 1.2rem;
+      width: 130px;
+      border: 2px solid #aaa;
+      border-radius: 4px;
+      background: #1a1a1a;
+      color: #f0f0f0;
+      text-align: center;
+      font-family: 'Courier New', monospace;
+      outline: none;
+    }
+
+    #guessInput:focus {
+      border-color: #f0c040;
+    }
+
+    #submitBtn {
+      padding: 10px 24px;
+      margin-left: 12px;
+      font-size: 1rem;
+      background: #f0c040;
+      color: #2b2b2b;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: 'Courier New', monospace;
+      font-weight: bold;
+      transition: opacity 0.2s;
+    }
+
+    #submitBtn:hover {
+      opacity: 0.85;
+    }
+
+    #submitBtn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* ── Message ── */
+    #message {
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: bold;
+      min-height: 36px;
+      margin-bottom: 14px;
+      letter-spacing: 1px;
+    }
+
+    /* ── Attempt Counter ── */
+    #attemptCount {
+      text-align: center;
+      color: #ccc;
+      font-size: 0.95rem;
+      margin-bottom: 16px;
+    }
+
+    /* ── Stars ── */
+    #stars {
+      text-align: center;
+      font-size: 2rem;
+      min-height: 44px;
+      margin-bottom: 20px;
+    }
+
+    /* ── Play Again Button ── */
+    #playAgainBtn {
+      display: none;
+      margin: 0 auto;
+      padding: 11px 28px;
+      font-size: 1rem;
+      background: transparent;
+      color: #f0f0f0;
+      border: 2px solid #f0f0f0;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: 'Courier New', monospace;
+      transition: background 0.2s, color 0.2s;
+      width: fit-content;
+    }
+
+    #playAgainBtn.visible {
+      display: block;
+    }
+
+    #playAgainBtn:hover {
+      background: #f0f0f0;
+      color: #2b2b2b;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Guess the Number</h1>
+
+  <!-- Instructions -->
+  <div class="instructions">
+    <p><strong>How to play:</strong></p>
+    <ul>
+      <li>Choose a difficulty level below.</li>
+      <li>A secret number will be picked in that range.</li>
+      <li>Type your guess and click <strong>Submit</strong>.</li>
+      <li>You'll be told if your guess is <em>Too High</em> or <em>Too Low</em>.</li>
+      <li>Keep guessing until you get it right!</li>
+    </ul>
+    <br>
+    <p><strong>Levels:</strong></p>
+    <ul>
+      <li>🟡 Level 1 — Number from <strong>1 to 25</strong></li>
+      <li>🟠 Level 2 — Number from <strong>1 to 50</strong></li>
+      <li>🔴 Level 3 — Number from <strong>1 to 100</strong></li>
+    </ul>
+    <br>
+    <p>⭐ Fewer guesses = more stars. Good luck!</p>
+  </div>
+
+  <!-- Level Selection -->
+  <div class="level-area">
+    <p>Choose a level to start:</p>
+    <button class="level-btn" onclick="startGame(1)">Level 1 (1–25)</button>
+    <button class="level-btn" onclick="startGame(2)">Level 2 (1–50)</button>
+    <button class="level-btn" onclick="startGame(3)">Level 3 (1–100)</button>
+  </div>
+
+  <!-- Guess Input -->
+  <div class="guess-area">
+    <input type="number" id="guessInput" placeholder="?" min="1" disabled />
+    <button id="submitBtn" onclick="checkGuess()" disabled>Submit</button>
+  </div>
+
+  <!-- Feedback Message -->
+  <div id="message">Pick a level to begin!</div>
+
+  <!-- Attempt Counter -->
+  <div id="attemptCount"></div>
+
+  <!-- Star Rating -->
+  <div id="stars"></div>
+
+  <!-- Play Again -->
+  <button id="playAgainBtn" onclick="resetGame()">Play Again</button>
+
+
+  <script>
+
+    // ── Game State ──
+    var secretNumber = 0;
+    var maxNumber    = 0;
+    var attempts     = 0;
+    var gameOver     = false;
+
+    // ── Start a new game for the chosen level ──
+    function startGame(level) {
+      if (level === 1) maxNumber = 25;
+      if (level === 2) maxNumber = 50;
+      if (level === 3) maxNumber = 100;
+
+      secretNumber = Math.floor(Math.random() * maxNumber) + 1;
+      attempts     = 0;
+      gameOver     = false;
+
+      document.body.style.backgroundColor = "#2b2b2b";
+      document.getElementById("message").textContent = "Game started! Guess a number from 1 to " + maxNumber + ".";
+      document.getElementById("attemptCount").textContent = "";
+      document.getElementById("stars").textContent = "";
+
+      var input = document.getElementById("guessInput");
+      input.disabled = false;
+      input.value    = "";
+      input.max      = maxNumber;
+      input.min      = 1;
+      input.focus();
+
+      document.getElementById("submitBtn").disabled = false;
+
+      var buttons = document.querySelectorAll(".level-btn");
+      buttons.forEach(function(btn) { btn.classList.remove("active"); });
+      buttons[level - 1].classList.add("active");
+
+      var pa = document.getElementById("playAgainBtn");
+      pa.classList.remove("visible");
+      pa.style.display = "none";
+    }
+
+    // ── Check the user's guess ──
+    function checkGuess() {
+      if (gameOver) return;
+
+      var input = document.getElementById("guessInput");
+      var guess = parseInt(input.value);
+
+      if (isNaN(guess) || guess < 1 || guess > maxNumber) {
+        document.getElementById("message").textContent = "Please enter a number between 1 and " + maxNumber + ".";
+        return;
+      }
+
+      attempts++;
+      document.getElementById("attemptCount").textContent = "Attempts so far: " + attempts;
+
+      if (guess < secretNumber) {
+        document.body.style.backgroundColor = "#8b0000";
+        document.getElementById("message").textContent = "Too low! Try a bigger number.";
+      } else if (guess > secretNumber) {
+        document.body.style.backgroundColor = "#8b0000";
+        document.getElementById("message").textContent = "Too high! Try a smaller number.";
+      } else {
+        document.body.style.backgroundColor = "#1a5c1a";
+        document.getElementById("message").textContent = "🎉 Bravo! You got it right!";
+        document.getElementById("stars").textContent = getStars(attempts, maxNumber);
+        gameOver = true;
+
+        input.disabled = true;
+        document.getElementById("submitBtn").disabled = true;
+
+        var pa = document.getElementById("playAgainBtn");
+        pa.style.display = "block";
+        pa.classList.add("visible");
+      }
+
+      input.value = "";
+      input.focus();
+    }
+
+    // ── Calculate star rating ──
+    function getStars(attempts, maxNumber) {
+      var perfect = Math.ceil(Math.log2(maxNumber));
+
+      if (attempts <= perfect)       return "⭐⭐⭐⭐⭐";
+      if (attempts <= perfect + 2)   return "⭐⭐⭐⭐";
+      if (attempts <= perfect + 5)   return "⭐⭐⭐";
+      if (attempts <= perfect + 9)   return "⭐⭐";
+      return "⭐";
+    }
+
+    // ── Reset to initial state ──
+    function resetGame() {
+      document.body.style.backgroundColor = "#2b2b2b";
+      document.getElementById("message").textContent = "Pick a level to begin!";
+      document.getElementById("attemptCount").textContent = "";
+      document.getElementById("stars").textContent = "";
+
+      var input = document.getElementById("guessInput");
+      input.disabled = true;
+      input.value    = "";
+
+      document.getElementById("submitBtn").disabled = true;
+
+      var pa = document.getElementById("playAgainBtn");
+      pa.classList.remove("visible");
+      pa.style.display = "none";
+
+      document.querySelectorAll(".level-btn").forEach(function(btn) {
+        btn.classList.remove("active");
+      });
+
+      gameOver = false;
+    }
+
+    // ── Allow Enter key to submit ──
+    document.getElementById("guessInput").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") checkGuess();
+    });
+
+  </script>
+
+</body>
+</html>
